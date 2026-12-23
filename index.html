@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Restaurant Management System</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <i class="fa-solid fa-utensils"></i>
+            Restaurant MS
+        </div>
+
+        <nav>
+            <button class="nav-btn active"
+                    onclick="showSection('dashboard', this)">
+                <i class="fa-solid fa-chart-line"></i>
+                Dashboard
+            </button>
+
+            <button class="nav-btn"
+                    onclick="showSection('restaurant', this)">
+                <i class="fa-solid fa-store"></i>
+                Restaurant Details
+            </button>
+
+            <button class="nav-btn"
+                    onclick="showSection('menu', this)">
+                <i class="fa-solid fa-burger"></i>
+                Menu Management
+            </button>
+
+            <button class="nav-btn"
+                    onclick="showSection('orders', this)">
+                <i class="fa-solid fa-clipboard-list"></i>
+                Customer Orders
+            </button>
+
+            <button class="nav-btn"
+                    onclick="showSection('billing', this)">
+                <i class="fa-solid fa-receipt"></i>
+                Billing
+            </button>
+        </nav>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <header>
+            <h1 id="pageTitle">Dashboard</h1>
+            <span id="currentDate"></span>
+        </header>
+
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="page active-page">
+
+            <h2>Restaurant Overview</h2>
+
+            <div class="stats-container">
+
+                <div class="stat-card">
+                    <i class="fa-solid fa-burger"></i>
+                    <h3>Menu Items</h3>
+                    <p id="totalMenu">0</p>
+                </div>
+
+                <div class="stat-card">
+                    <i class="fa-solid fa-clipboard-list"></i>
+                    <h3>Total Orders</h3>
+                    <p id="totalOrders">0</p>
+                </div>
+
+                <div class="stat-card">
+                    <i class="fa-solid fa-clock"></i>
+                    <h3>Pending Orders</h3>
+                    <p id="pendingOrders">0</p>
+                </div>
+
+                <div class="stat-card">
+                    <i class="fa-solid fa-indian-rupee-sign"></i>
+                    <h3>Paid Revenue</h3>
+                    <p id="totalRevenue">₹0</p>
+                </div>
+
+            </div>
+
+            <div class="panel">
+                <h2>Recent Orders</h2>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="recentOrders"></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Restaurant Details -->
+        <section id="restaurant" class="page">
+
+            <div class="panel">
+                <h2>Restaurant Details</h2>
+
+                <form id="restaurantForm">
+
+                    <label>Restaurant Name</label>
+                    <input type="text"
+                           id="restaurantName" required>
+
+                    <label>Owner Name</label>
+                    <input type="text"
+                           id="ownerName" required>
+
+                    <label>Contact Number</label>
+                    <input type="tel"
+                           id="restaurantPhone"
+                           pattern="[0-9]{10}"
+                           required>
+
+                    <label>Email Address</label>
+                    <input type="email"
+                           id="restaurantEmail" required>
+
+                    <label>Restaurant Address</label>
+                    <textarea id="restaurantAddress"
+                              required></textarea>
+
+                    <button type="submit" class="btn">
+                        Save Details
+                    </button>
+
+                    <button type="button"
+                            class="btn danger"
+                            onclick="deleteRestaurant()">
+                        Delete Details
+                    </button>
+
+                </form>
+            </div>
+
+            <div class="panel">
+                <h2>Saved Restaurant Information</h2>
+                <div id="restaurantInfo"></div>
+            </div>
+
+        </section>
+
+        <!-- Menu Management -->
+        <section id="menu" class="page">
+
+            <div class="panel">
+
+                <h2>Add / Update Menu Item</h2>
+
+                <form id="menuForm">
+
+                    <input type="hidden" id="menuId">
+
+                    <label>Food Name</label>
+                    <input type="text"
+                           id="foodName"
+                           placeholder="Enter food name"
+                           required>
+
+                    <label>Category</label>
+                    <select id="foodCategory" required>
+                        <option value="">Select Category</option>
+                        <option>Starter</option>
+                        <option>Main Course</option>
+                        <option>Pizza</option>
+                        <option>Burger</option>
+                        <option>Drinks</option>
+                        <option>Dessert</option>
+                    </select>
+
+                    <label>Price (₹)</label>
+                    <input type="number"
+                           id="foodPrice"
+                           min="1" step="0.01" required>
+
+                    <label>Availability</label>
+                    <select id="foodStatus">
+                        <option>Available</option>
+                        <option>Unavailable</option>
+                    </select>
+
+                    <button type="submit" class="btn">
+                        Save Menu Item
+                    </button>
+
+                    <button type="button"
+                            class="btn secondary"
+                            onclick="resetMenuForm()">
+                        Reset
+                    </button>
+
+                </form>
+            </div>
+
+            <div class="panel">
+
+                <h2>Menu Items</h2>
+
+                <input type="search"
+                       id="menuSearch"
+                       placeholder="Search menu items..."
+                       oninput="renderMenu()">
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Food Name</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="menuTable"></tbody>
+                    </table>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Customer Orders -->
+        <section id="orders" class="page">
+
+            <div class="panel">
+
+                <h2>Create / Update Order</h2>
+
+                <form id="orderForm">
+
+                    <input type="hidden" id="orderId">
+
+                    <label>Customer Name</label>
+                    <input type="text"
+                           id="customerName" required>
+
+                    <label>Table Number</label>
+                    <input type="number"
+                           id="tableNumber" min="1" required>
+
+                    <label>Select Menu Item</label>
+                    <select id="orderItem" required>
+                        <option value="">Select Food</option>
+                    </select>
+
+                    <label>Quantity</label>
+                    <input type="number"
+                           id="quantity"
+                           value="1" min="1" required>
+
+                    <button type="button"
+                            class="btn"
+                            onclick="addOrderItem()">
+                        Add Item
+                    </button>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Qty</th>
+                                    <th>Subtotal</th>
+                                    <th>Remove</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="cartTable"></tbody>
+                        </table>
+                    </div>
+
+                    <h3 id="cartTotal">Total: ₹0</h3>
+
+                    <label>Order Status</label>
+                    <select id="orderStatus">
+                        <option>Pending</option>
+                        <option>Preparing</option>
+                        <option>Ready</option>
+                        <option>Completed</option>
+                    </select>
+
+                    <button type="submit" class="btn">
+                        Save Order
+                    </button>
+
+                    <button type="button"
+                            class="btn secondary"
+                            onclick="resetOrderForm()">
+                        Reset
+                    </button>
+
+                </form>
+
+            </div>
+
+            <div class="panel">
+
+                <h2>Customer Orders</h2>
+
+                <input type="search"
+                       id="orderSearch"
+                       placeholder="Search customer or order ID..."
+                       oninput="renderOrders()">
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Table</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="orderTable"></tbody>
+                    </table>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Billing Section -->
+        <section id="billing" class="page">
+
+            <div class="panel">
+
+                <h2>Generate Bill</h2>
+
+                <label>Select Order</label>
+
+                <select id="billOrder"
+                        onchange="generateBill()">
+                    <option value="">Select Order</option>
+                </select>
+
+                <label>Tax Percentage (%)</label>
+
+                <input type="number"
+                       id="taxRate"
+                       value="5"
+                       min="0" max="100"
+                       oninput="generateBill()">
+
+                <div id="billPreview"></div>
+
+                <button class="btn"
+                        onclick="markPaid()">
+                    Mark as Paid
+                </button>
+
+                <button class="btn secondary"
+                        onclick="printBill()">
+                    Print Bill
+                </button>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
